@@ -14,7 +14,7 @@ No account. No paywall. Everything is saved in your own browser.
 
 ![TheRider home](shot-home.png)
 
-![Rider editor](shot-rider-editor.png)
+![Full-screen workspace for the stage plot](shot-rider-editor.png)
 
 ## What it does
 
