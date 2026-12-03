@@ -10,6 +10,8 @@ TheRider lets you build your technical rider once, from stage plot to lighting p
 
 No account. No paywall. Everything is saved in your own browser.
 
+**Use it now: [therider.tech](https://therider.tech)**
+
 ![TheRider home](shot-home.png)
 
 ![Rider editor](shot-rider-editor.png)
@@ -123,11 +125,28 @@ A few features use the Claude runtime and only work when TheRider runs as a Clau
 - saving across devices
 - 6-letter share codes (share links work everywhere)
 
-On GitHub Pages or locally, these buttons show a short message instead, and everything else works as normal. Riders in English, with metric or imperial, work everywhere. Riders are saved in the browser (`localStorage`), so use *⋯ More → Back up (.json)* to keep a copy or move to another computer.
+On GitHub Pages or locally, these buttons show a short message instead, and everything else works as normal. Riders in English, with metric or imperial, work everywhere.
+
+## Saving your work
+
+Everything you make is saved automatically in your own browser, on your own device. Nothing is sent to a server.
+
+- Click **Saved in this browser** at the top (or *⋯ More*, or *⚙ Settings*) to open **Your work**.
+- **Save to a file** (Ctrl+S): in Chrome and Edge, TheRider links a file on your computer and keeps saving into it while you work. In other browsers you download a copy.
+- **Open a saved file** (Ctrl+O): continue on another computer, or send the file to a bandmate. Opening a file takes the place of what's in the browser, with *Undo*.
+- TheRider asks your browser to protect its data from automatic clean-up, and reminds you if you haven't saved a copy for two weeks.
+- Installing TheRider as an app (*Your work → Install*) also helps: browsers keep the data of installed apps longer, especially Safari on iPhone.
+
+## Feedback, bugs and ideas
+
+Use **Feedback** in the app (footer, *⋯ More* or *⚙ Settings*). Pick bug, idea or question, write a few words, and post it on GitHub or copy the text to send any way you like. The version, browser and where you were are added for you, and your riders are never sent. If something breaks, TheRider shows a small note with a *Report it* button.
+
+You can also [open an issue](https://github.com/XDDSHK/TheRider/issues/new/choose) here directly.
 
 ## Built with
 
 - Plain HTML, CSS and JavaScript in a single file
+- [Three.js](https://threejs.org) (MIT) for the real 3D views, bundled in `three.min.js`
 - [html2pdf.js](https://github.com/eKoopmans/html2pdf.js) for PDF export (loaded from cdnjs)
 - QR Code encoder by Kazuhiko Arase (MIT), bundled in `index.html`
 - Google Fonts
@@ -136,16 +155,18 @@ On GitHub Pages or locally, these buttons show a short message instead, and ever
 
 ```
 index.html          the whole app
+three.min.js        Three.js for the 3D views (loaded only when a 3D view opens)
 manifest.webmanifest, sw.js, icon-*.png, apple-touch-icon.png
                     make it installable and work offline
-assets/logo/        TheRider logo (mark, mono mark, lockup)
-design/tokens.json  colours, type and spacing of the house style
-shot-   images for this README
+lockup.svg          TheRider logo
+CNAME, .nojekyll    serve the site on therider.tech with GitHub Pages
+.github/            forms for bugs, ideas and questions
+shot-*, 0*-*.png    images for this README
 ```
 
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome. Open an issue and tell us what you are touring with.
+Ideas, bug reports and pull requests are welcome. Use **Feedback** in the app or [open an issue](https://github.com/XDDSHK/TheRider/issues/new/choose), and tell us what you are touring with.
 
 ## License
 
