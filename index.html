@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TheRider · free rider builder for bands, tours and festivals</title>
-<meta name="therider-version" content="v66">
+<meta name="therider-version" content="v67">
 <meta name="description" content="Free, open-source rider builder: stage plots, risers, inputs, monitors, lighting, 3D, signal flow, PA, cables and changeovers for bands, tours and festivals. No account, works offline.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TheRider">
@@ -2009,7 +2009,7 @@ function neonHarbor(){ const r=blank(); r._exk="nh", st=(t,x,y,rot,label,extra)=
   r.power={v:"230",w:{},drop:{}};
   r.fixlib=[{id:"fxTube",name:"Harbor pixel tube 1 m",maker:"Own build",base:"ledbar",c:"#ff3dbb",modes:[{n:"RGB",c:3},{n:"RGBW",c:4},{n:"Pixel RGB",c:48}],def:2,w:"60",kg:"2.5",note:"Our own LED tubes on floor bases, powerCON TRUE1 linked"}];
   r.light.console={desk:"grandMA3 light",ver:"2.1",by:"band",file:"usb",net:"sACN",uni:"4",notes:"We need one network line from FOH to the stage-left dimmer area"};
-  r.pa={model:"L-Acoustics K2",flown:"1",boxes:12,trim:800,hor:"110",subs:12,subcfg:"arc",ff:"4",of:true,dl:"2",dld:4000,aud:6000,audw:4000,foh:3000,amps:"LA12X amp racks stage left, P1 processing at FOH",notes:"We need 102 dB(A) LAeq 15 min at FOH, smooth down to 35 Hz"};
+  r.pa={model:"L-Acoustics K2",flown:"1",boxes:12,trim:800,hor:"110",subs:4,subcfg:"arc",ff:"4",of:true,dl:"2",dld:4000,aud:6000,audw:4000,foh:3000,amps:"LA12X amp racks stage left, P1 processing at FOH",notes:"We need 102 dB(A) LAeq 15 min at FOH, smooth down to 35 Hz"};
   r.rig={motor:500,roof:750,cable:2};
   r.flow={fohVer:"",monVer:"",sfile:"usb",split:"digital",sb:12,_sb12:1,net:"dante",red:true,gain:"foh",track:true,clock:"foh",ctl:"foh",mon:"own",fohDesk:"DiGiCo Quantum 225",fohBy:"band",monDesk:"Yamaha DM7 Compact",monBy:"band",tbF:true,tbM:true,comms:true,ambF:true,ties:"4",rec:"vsc",sub:true,fill:true,pb:true};
   r.setlists=[{id:uid(),name:"Low Tide tour",date:"",songs:[
@@ -2037,14 +2037,12 @@ function velvetStatic(){ const r=blank(); r._exk="vs", st=(t,x,y,rot,label,extra
     st("riser",300,40,0,"DJ riser",{w:300,h:200,ht:60,kind:"band",skirt:"band",rail:true,steps:"side",gid:"gDJ"}),st("dj",365,80,0,"Mirelle",{gid:"gDJ"}),st("laptop",420,170,0,"Playback",{gid:"gDJ"}),
     st("riser",700,40,0,"Drum riser",{w:200,h:200,ht:60,kind:"drum",roll:true,lock:"lock",skirt:"band",steps:"back",gid:"gDr"}),
     st("drums",710,65,0,"Tobi",{c:"#e6e6ea",kit:{kick:"single",rack:1,floor:1,snare:2,hihat:true,ride:false,crash:2,china:false,spd:2,throne:true},gid:"gDr"}),
-    st("riser",550,480,0,"Catwalk",{w:100,h:320,ht:40,kind:"catwalk",top:"white",skirt:"black"}),
+    st("riser",550,800,0,"Catwalk",{w:100,h:400,ht:100,kind:"catwalk",top:"white",skirt:"black"}),
     st("riser",100,300,0,"Dancer platform L",{w:100,h:100,ht:60,kind:"dancer",skirt:"band",steps:"front"}),st("riser",1000,300,0,"Dancer platform R",{w:100,h:100,ht:60,kind:"dancer",skirt:"band",steps:"front"}),
     st("person",127,327,0,"Dancer 1",{c:"#ff3d8b"}),st("person",1027,327,0,"Dancer 2",{c:"#ff3d8b"}),st("person",250,540,0,"Dancer 3",{c:"#ff3d8b"}),st("person",900,540,0,"Dancer 4",{c:"#ff3d8b"}),
     st("vox",585,640,0,"Vox Nova"),st("vox",420,520,0,"Vox Kai"),st("iem",1120,430,0,"IEM rack"),
     st("sidefill",0,600,0,"Side fill L"),st("sidefill",1130,600,0,"Side fill R"),st("power",330,20),st("power",730,20),st("power",1100,200),st("power",60,200),
-    st("barrier",-100,1000,0,"Front barrier",{w:1400}),st("bgate",-200,1000,0,"Gate SR"),st("bgate",1300,1000,0,"Gate SL"),st("dranghek",-275,900,90,"Side fence L"),st("dranghek",1225,900,90,"Side fence R"),
-    ...[150,350,550,650,850,1050].map((x,i)=>st("guard",x-23,860,0,"",{task:i===2||i===3?"Catwalk end":"Pit"}))]};
-  r.sec={pit:200,who:"Venue / festival please provide",guards:"6: four in the pit, two at the end of the catwalk",stage:"Dancers enter from stage left; keep that stair clear",notes:"Confetti in the final song: pit crew keep the gates open for the clean-up."};
+    ]};
   r.light={ld:"Venue LD please, we send a show file and cue list",haze:"Haze please",notes:"Hot pink and violet, fast chases on the hip-hop tracks, slow and warm on 'Paper Moon'. Follow spot on Nova for the whole show.",groups:[{id:"gS",name:"Back spots"},{id:"gW",name:"Front washes"},{id:"gU",name:"Platform uplights"}],items:[
     st("truss",100,10,0,"Back truss",{w:1000,ht:750}),st("truss",100,740,0,"Front truss",{w:1000,ht:700}),
     ...[130,300,470,680,850,1020].map((x,i)=>st("movspot",x,12,0,"",{c:"#ff3d8b",ch:String(i+1),gid:"gS"})),
@@ -2070,7 +2068,7 @@ function velvetStatic(){ const r=blank(); r._exk="vs", st=(t,x,y,rot,label,extra
     {t:"Paper Moon",len:"4:10",key:"",note:"Ballad, low fog",pal:"warm",cols:["#ff9a1f","#ffcf6b"],lw:"Warm and slow, low fog"},
     {t:"Afterglow",len:"3:50",key:"",note:"Confetti on the final chorus",pal:"band",cols:["#2a0a2e","#ff3d8b"],lw:"Everything up, confetti"}]}];
   r.cases=[["Dancer platforms","2 × 1 m decks, legs",110,110,30,60,2,"1600"],["Drum hardware","Snares, cymbals, pads",120,50,45,50,1,"3800"],["DJ case","Laptop, controller, cables",70,50,30,18,1,"4200"],["Costumes","Rails and bags",120,60,100,70,2,"5000"]].map(([name,contents,l,w,h,kg,qty,value])=>({id:uid(),name,contents,l:String(l),w:String(w),h:String(h),kg:String(kg),qty,value,serial:"",origin:"BE"}));
-  r.mods={security:true,flow:false,cases:true,risers:true,lights:true,patch:true,drops:true,video:true,sfx:true,rf:true,power:true,setlist:true,check:true,labels:false};
+  r.mods={security:false,flow:false,cases:true,risers:true,lights:true,patch:true,drops:true,video:true,sfx:true,rf:true,power:true,setlist:true,check:true,labels:false};
   r.inputs=autoInputs(r);
   mixFill(r,[[/Nova|Vocal$/i,/DJ|Playback/i,{ownvox:true,amb:true}],[/Kick|DJ|Playback/i,/Vox|Vocal/i,{}],[/DJ/i,/Kick|Snare/i,{}],[/Click|Playback|DJ/i,/Vox|Vocal/i,{click:true}],[/DJ|Playback|Kick/i,null,{}]]);
   return r }
@@ -6983,7 +6981,7 @@ document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElemen
 document.addEventListener("click",e=>{ const p=e.target.closest(".panel>.head p"); if(p&&window.innerWidth<=700) p.classList.toggle("open") });
 
 /* home: drag to compare the stage plot with the 3D view */
-const HXCAM={nh:{yaw:-.3,pitch:.45,zoom:1.12},vs:{yaw:-.25,pitch:.45,zoom:1.12}}; let HXK="nh";
+const HXCAM={nh:{yaw:-.3,pitch:.45,zoom:1.12},vs:{yaw:-.25,pitch:.45,zoom:.98}}; let HXK="nh";
 function hx3(k,cam,print){ const ex=W.order.map(id=>W.riders[id]).find(r=>r&&r._exk===k); if(!ex) return ""; const keep=R, v0={...V3}; R=ex;
   try{ Object.assign(V3,{beams:true,show:true,haze:true,env:"show",drag:false},cam); return view3dSvg(!!print,null,"stage") } catch(e){ return "" } finally{ R=keep; Object.assign(V3,v0) } }
 function hxRender(){ const A=$("#hxA"), Bv=$("#hxB"); if(!A) return; let ex=W.order.map(id=>W.riders[id]).find(r=>r&&r._exk===HXK);
@@ -7569,7 +7567,14 @@ function errSeen(msg,src){ if(!msg||/ResizeObserver loop|Script error\.?$|AbortE
   note(ex("Something went wrong in TheRider. Your work is saved."),[["Report it",()=>fbOpen("bug","")]],true) }
 window.addEventListener("error",e=>{ if(e instanceof ErrorEvent) errSeen(e.message,e.filename?`${e.filename}:${e.lineno||""}`:"") });
 window.addEventListener("unhandledrejection",e=>{ const r=e.reason; errSeen(r&&(r.message||String(r)),r&&r.stack&&String(r.stack).split("\n")[1]) });
-setTimeout(()=>{ try{ let n=0; W.order.forEach(id=>{ const r=W.riders[id]; if(r&&!r._pit2){ n+=pitFix(r); r._pit2=1 } }); if(n){ save(); renderAll() } }catch(e){} },0);
+setTimeout(()=>{ try{ let n=0; W.order.forEach(id=>{ const r=W.riders[id]; if(r&&!r._ex66){ n+=exFix66(r); r._ex66=1 } if(r&&!r._pit2){ n+=pitFix(r); r._pit2=1 } }); if(n){ save(); renderAll() } }catch(e){} },0);
+/* v66 example updates: Neon Harbor runs 4 subs on the floor; Velvet Static has no security and its catwalk runs out from the stage into the crowd */
+function exFix66(r){ let n=0;
+  if(r._exk==="nh"&&r.pa&&+r.pa.subs===12&&r.pa.subcfg==="arc"){ r.pa.subs=4; n++ }
+  if(r._exk==="vs"){ const its=r.stage.items, D=r.stage.d*100;
+    if(r.mods&&r.mods.security&&r.sec&&/^6: four in the pit/.test(r.sec.guards||"")){ r.stage.items=its.filter(i=>!["barrier","bgate","dranghek","guard"].includes(i.t)); r.mods.security=false; delete r.sec; n++ }
+    const cw=r.stage.items.find(i=>i.t==="riser"&&i.kind==="catwalk"&&i.label==="Catwalk"&&+i.y<D); if(cw&&+cw.y+(+cw.h||0)<=D+1){ cw.y=D; cw.h=400; cw.ht=deckH(r); n++ } }
+  return n }
 /* ---------- v64: communication — venue check, band notes, next step ---------- */
 const VC_ST={ok:"✓",alt:"≈",no:"✗"}, VC_NM={ok:"We have it",alt:"Something else",no:"Not possible"};
 function vcItems(r){ const out=[], add=(g,l,d)=>{ if(!l) return; const n=out.filter(x=>x.g===g).length; out.push({k:g+n+":"+String(l).toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,16),g,l:String(l),d:d?String(d):""}) };
