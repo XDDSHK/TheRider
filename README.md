@@ -162,13 +162,13 @@ You can also [open an issue](https://github.com/XDDSHK/TheRider/issues/new/choos
 
 ```
 index.html          the whole app
-three.min.js        Three.js for the 3D views (loaded only when a 3D view opens)
+three.min.js        Three.js for the 3D views and the live picture on the home page
 manifest.webmanifest, sw.js, icon-*.png, apple-touch-icon.png
                     make it installable and work offline
 lockup.svg          TheRider logo
 CNAME, .nojekyll    serve the site on therider.tech with GitHub Pages
 .github/            forms for bugs, ideas and questions
-shot-*, 0*-*.png    images for this README
+shot-*.png          images for this README
 ```
 
 ## Contributing
