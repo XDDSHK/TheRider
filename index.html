@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TheRider · free rider builder for bands, tours and festivals</title>
-<meta name="therider-version" content="v70">
+<meta name="therider-version" content="v71">
 <meta name="description" content="Free, open-source rider builder: stage plots, risers, inputs, monitors, lighting, 3D, signal flow, PA, cables and changeovers for bands, tours and festivals. No account, works offline.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TheRider">
@@ -1081,6 +1081,18 @@ button.state{all:unset;cursor:pointer;font-size:14px;color:var(--concrete);text-
 .v3tl{position:relative;display:flex;gap:2px;height:22px;pointer-events:auto}.v3tl button{min-width:0;border:0;background:rgba(255,255,255,.14);color:#cfd5e0;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .v3tl button.on{background:rgba(255,210,31,.85);color:#111}.v3tl button span{display:block;overflow:hidden;text-overflow:ellipsis}.v3tlp{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;pointer-events:none}
 .v3hud.still{background:none;padding:8px 12px;top:0;bottom:auto;text-shadow:0 1px 6px #000}.v3hud.still .v3tl{display:none}.v3hud.still .v3hn{justify-content:flex-end;margin:0}
+/* phones: no zoom-in when you tap a field, and bigger things to tap */
+@media (max-width:700px){
+  html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),html body select,html body textarea{font-size:16px!important}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
+  label.chk{min-height:36px;display:inline-flex;align-items:center;gap:8px}
+  button.star{min-width:34px;min-height:34px}
+  button.sw{min-width:32px;min-height:32px}
+  button.mmc{min-width:36px;min-height:36px}
+  .clampbtn{min-height:34px;padding:6px 0}
+  details>summary{min-height:40px;display:flex;align-items:center}
+  .hxtag{font-size:11px}
+}
 </style>
 </head>
 <body>
