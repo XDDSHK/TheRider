@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TheRider · free rider builder for bands, tours and festivals</title>
-<meta name="therider-version" content="v68">
+<meta name="therider-version" content="v69">
 <meta name="description" content="Free, open-source rider builder: stage plots, risers, inputs, monitors, lighting, 3D, signal flow, PA, cables and changeovers for bands, tours and festivals. No account, works offline.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TheRider">
@@ -1074,6 +1074,8 @@ button.state{all:unset;cursor:pointer;font-size:14px;color:var(--concrete);text-
 .hxvs b{color:#fff;font-size:17px}.hxvs span{color:#9aa3b5;font-size:15px;line-height:1.5}
 .hxshare{margin:22px 0 0;color:#9aa3b5;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .v3play{background:#ffd21f!important;color:#111!important;border-color:#ffd21f!important}.v3play[aria-pressed=true]{background:#d8283a!important;color:#fff!important;border-color:#d8283a!important}
+.hxlive{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;z-index:1;opacity:0;transition:opacity .6s}.islive>.hxlive{opacity:1}.islive>svg{visibility:hidden}.hxlive canvas{display:block}
+@media (prefers-reduced-motion:reduce){.hxlive{transition:none}}
 </style>
 </head>
 <body>
@@ -4653,8 +4655,8 @@ function scene3(focus,vk){ const HID=v3Hid(vk||focus||"stage"), ENV=V3.env||"sho
 function gl3View(el){ const T=THREE, k=el.dataset.k, focus=el.dataset.focus||null, S=scene3(focus,k), {M,W,D,DK,ENV,PX}=S;
   const day=ENV==="day", wk=ENV==="work", show=ENV==="show", beamsOn=show&&V3.beams, hazy=V3.haze&&!day&&!/no haze|geen|none/i.test(R.light.haze||"");
   el.innerHTML=""; const ren=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-  ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); ren.outputColorSpace=T.SRGBColorSpace; ren.toneMapping=T.ACESFilmicToneMapping; ren.toneMappingExposure=day?1.05:wk?1.1:1.25;
-  ren.shadowMap.enabled=true; ren.shadowMap.type=T.PCFShadowMap; el.appendChild(ren.domElement); ren.domElement.setAttribute("aria-label",ex("3D view of the stage: drag to turn, right-drag to move, scroll to zoom"));
+  ren.setPixelRatio(Math.min(el.dataset.still?1.5:2,window.devicePixelRatio||1)); ren.outputColorSpace=T.SRGBColorSpace; ren.toneMapping=T.ACESFilmicToneMapping; ren.toneMappingExposure=day?1.05:wk?1.1:1.25;
+  ren.shadowMap.enabled=!el.dataset.still; ren.shadowMap.type=T.PCFShadowMap; el.appendChild(ren.domElement); ren.domElement.setAttribute("aria-label",ex("3D view of the stage: drag to turn, right-drag to move, scroll to zoom"));
   const scene=new T.Scene(), bg=day?"#dde4ec":wk?"#2c313b":beamsOn?"#030407":"#0b0e13"; scene.background=new T.Color(bg); scene.fog=new T.FogExp2(bg,hazy&&show?.000085:.00003);
   const V=p=>new T.Vector3(p[0]-W/2,p[2],p[1]-D/2), tmp=new T.Color();
   const col=c=>{ const m=/rgba?\(([^)]+)\)/.exec(String(c||"")); if(m){ const a=m[1].split(",").map(Number); tmp.setRGB(a[0]/255,a[1]/255,a[2]/255,T.SRGBColorSpace); return [tmp.clone(),a.length>3?a[3]:1] } try{ tmp.set(c||"#888") }catch(e){ tmp.set("#888") } return [tmp.clone(),1] };
@@ -4694,7 +4696,7 @@ function gl3View(el){ const T=THREE, k=el.dataset.k, focus=el.dataset.focus||nul
   if(day){ add(new T.HemisphereLight("#eaf2ff","#8d8574",1.4)); sun(2.4,[-big*.9,big*1.8,big*1.4],"#fff6e8") }
   else if(wk){ add(new T.HemisphereLight("#f4f6fb","#3a3f48",1.25)); sun(1.6,[big*.2,big*2.2,big*.6],"#ffffff") }
   else if(!beamsOn){ add(new T.HemisphereLight("#b9c4dc","#1a1d24",.55)); sun(1.1,[-big*.4,big*1.6,big*1.6],"#dfe6ff") }
-  else { add(new T.AmbientLight("#8090b0",.16)); const key=sun(.35,[0,big*1.4,big*2],"#9fb0d8"); key.shadow.mapSize.set(1024,1024) }
+  else { add(new T.AmbientLight("#8090b0",el.dataset.still?.75:.16)); const key=sun(el.dataset.still?.9:.35,[0,big*1.4,big*2],"#9fb0d8"); key.shadow.mapSize.set(1024,1024); if(el.dataset.still) ren.toneMappingExposure=1.6 }
   /* beams: soft cones through the haze, a lens glow, a pool of light on the floor; the first eight also light the stage */
   const beamMat=(c,op)=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
     uniforms:{c:{value:col(c)[0]},op:{value:op}},
@@ -4717,7 +4719,8 @@ function gl3View(el){ const T=THREE, k=el.dataset.k, focus=el.dataset.focus||nul
     else { const n=t==="confetti"?420:260, pal=t==="confetti"?["#ff3d6e","#ffd21f","#36d6a0","#4aa8ff","#ffffff"]:["#ffd27a","#ffb03a","#fff1c8"];
       for(let j=0;j<n;j++){ const a=R0()*Math.PI*2, r=t==="confetti"?R0()*380:R0()*R0()*120, h=t==="confetti"?60+R0()*520:R0()*(t==="pyro"?520:340); pts.push(o.x+Math.cos(a)*r,o.y+h,o.z+Math.sin(a)*r); const c=col(pal[j%pal.length])[0]; cols.push(c.r,c.g,c.b) }
       const g=new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(pts,3)); g.setAttribute("color",new T.Float32BufferAttribute(cols,3));
-      const pm=add(new T.Points(g,new T.PointsMaterial({size:t==="confetti"?9:6,vertexColors:true,transparent:true,opacity:.95,blending:t==="confetti"?T.NormalBlending:T.AdditiveBlending,depthWrite:false})));
+      if(!GL3.dotCv){ const cv=document.createElement("canvas"); cv.width=cv.height=32; const x=cv.getContext("2d"), gr=x.createRadialGradient(16,16,0,16,16,16); gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(.55,"rgba(255,255,255,.9)"); gr.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=gr; x.fillRect(0,0,32,32); GL3.dotCv=cv }
+      const pm=add(new T.Points(g,new T.PointsMaterial({map:t==="confetti"?null:new T.CanvasTexture(GL3.dotCv),alphaTest:.02,size:t==="confetti"?9:7,vertexColors:true,transparent:true,opacity:.95,blending:t==="confetti"?T.NormalBlending:T.AdditiveBlending,depthWrite:false})));
       const R1=rng3("fxa"+i), sd=Array.from({length:n},()=>[R1(),R1(),R1(),R1()]); FXA.push({t,m:pm,g,o,i,n,sd,orig:g.attributes.position.array.slice()}) } });
   /* play the show: one 14-second loop. The kabuki falls, sparks, CO2, flames, pyro and confetti fire in turn */
   const SHOW_L=14, G=981, win=(tt,list)=>list.some(([a,b])=>tt>=a&&tt<b), stagger=(fx,list)=>list.map(([a,b])=>[a+(fx.i%3)*.18,b+(fx.i%3)*.18]);
@@ -4741,16 +4744,21 @@ function gl3View(el){ const T=THREE, k=el.dataset.k, focus=el.dataset.focus||nul
         f.g.attributes.position.needsUpdate=true } }) };
   let PLAY=false, PT0=0;
   /* camera: same angle as the drawing on first open; afterwards it stays where you left it */
-  const cam=new T.PerspectiveCamera(40,1,20,big*40), ctl=new T.OrbitControls(cam,ren.domElement), home=()=>{ const cp=Math.cos(V3.pitch), sp=Math.sin(V3.pitch), d=big*2.45/(V3.zoom||1);
+  const ORT=el.dataset.ortho?el.dataset.ortho.split(" ").map(Number):null, STILL=!!el.dataset.still;
+  const cam=ORT?new T.OrthographicCamera(-1,1,1,-1,-big*40,big*40):new T.PerspectiveCamera(40,1,20,big*40), ctl=new T.OrbitControls(cam,ren.domElement), home=()=>{ const cp=Math.cos(V3.pitch), sp=Math.sin(V3.pitch), d=big*2.45/(V3.zoom||1);
+    /* the drawing looks along yaw/pitch with no perspective: the same view from far away, centred on the middle of the stage deck */
+    if(ORT){ const D2=big*1.5; cam.position.set(Math.sin(V3.yaw)*cp*D2,sp*D2,Math.cos(V3.yaw)*cp*D2); ctl.target.set(0,0,0); return }
     cam.position.set(cp*Math.sin(V3.yaw)*d,sp*d+60,cp*Math.cos(V3.yaw)*d); ctl.target.set(0,40,PX?PX.d*.25:0) };
-  const st=GL3.cam[k]; if(st){ cam.position.fromArray(st.p); ctl.target.fromArray(st.t) } else home();
+  const st=ORT||STILL?null:GL3.cam[k]; if(st){ cam.position.fromArray(st.p); ctl.target.fromArray(st.t) } else home(); if(STILL){ ctl.enabled=false; ren.domElement.style.pointerEvents="none" }
   Object.assign(ctl,{enableDamping:true,dampingFactor:.09,screenSpacePanning:true,minDistance:150,maxDistance:big*12,maxPolarAngle:Math.PI/2-.03,rotateSpeed:.8,zoomSpeed:.9}); ctl.update();
   let need=1, alive=true;
   ctl.addEventListener("change",()=>{ need=1; GL3.cam[k]={p:cam.position.toArray(),t:ctl.target.toArray()} });
-  const size=()=>{ const w=el.clientWidth||600, h=el.clientHeight||Math.round(w*.6); ren.setSize(w,h,false); ren.domElement.style.width="100%"; ren.domElement.style.height="100%"; cam.aspect=w/h; cam.updateProjectionMatrix(); need=1 };
-  const ro=new ResizeObserver(size); ro.observe(el); size();
-  const loop=()=>{ if(!alive) return; if(!el.isConnected){ return stop() } if(ctl.update()) need=1; if(PLAY){ animate(((performance.now()-PT0)/1000)%SHOW_L); need=1 } if(need){ need=0; ren.render(scene,cam) } requestAnimationFrame(loop) };
-  const stop=()=>{ alive=false; ro.disconnect(); ctl.dispose(); scene.traverse(o=>{ o.geometry?.dispose?.(); const m=o.material; (Array.isArray(m)?m:[m]).forEach(x=>{ x?.map?.dispose?.(); x?.dispose?.() }) }); ren.dispose(); ren.forceContextLoss?.() };
+  const size=()=>{ const w=el.clientWidth||600, h=el.clientHeight||Math.round(w*.6); ren.setSize(w,h,false); ren.domElement.style.width="100%"; ren.domElement.style.height="100%";
+    if(ORT){ let [x,y,vw,vh]=ORT; const a=w/h; if(vw/vh<a){ const nw=vh*a; x-=(nw-vw)/2; vw=nw } else { const nh=vw/a; y-=(nh-vh)/2; vh=nh } Object.assign(cam,{left:x,right:x+vw,top:-y,bottom:-(y+vh)}) } else cam.aspect=w/h;
+    cam.updateProjectionMatrix(); need=1 };
+  const ro=new ResizeObserver(size); ro.observe(el); size(); let off=false, io=null; if(STILL&&window.IntersectionObserver){ io=new IntersectionObserver(es=>{ off=!es[0].isIntersecting; if(!off) need=1 }); io.observe(el) }
+  const loop=()=>{ if(!alive) return; if(!el.isConnected){ return stop() } if(off||document.hidden){ requestAnimationFrame(loop); return } if(ctl.update()) need=1; if(PLAY){ animate(((performance.now()-PT0)/1000)%SHOW_L); need=1 } if(need){ need=0; ren.render(scene,cam) } requestAnimationFrame(loop) };
+  const stop=()=>{ alive=false; ro.disconnect(); io&&io.disconnect(); ctl.dispose(); scene.traverse(o=>{ o.geometry?.dispose?.(); const m=o.material; (Array.isArray(m)?m:[m]).forEach(x=>{ x?.map?.dispose?.(); x?.dispose?.() }) }); ren.dispose(); ren.forceContextLoss?.() };
   requestAnimationFrame(loop);
   /* the turn / tilt / zoom buttons */
   const cmd=a=>{ const off=cam.position.clone().sub(ctl.target), sph=new T.Spherical().setFromVector3(off);
@@ -7013,13 +7021,20 @@ document.addEventListener("click",e=>{ const p=e.target.closest(".panel>.head p"
 const HXCAM={nh:{yaw:-.3,pitch:.45,zoom:1.12},vs:{yaw:-.25,pitch:.45,zoom:.98}}; let HXK="nh";
 function hx3(k,cam,print){ const ex=W.order.map(id=>W.riders[id]).find(r=>r&&r._exk===k); if(!ex) return ""; const keep=R, v0={...V3}; R=ex;
   try{ Object.assign(V3,{beams:true,show:true,haze:true,env:"show",drag:false},cam); return view3dSvg(!!print,null,"stage") } catch(e){ return "" } finally{ R=keep; Object.assign(V3,v0) } }
+/* home: put a live, playing 3D show over a show-light picture (same angle, so the drag-compare still lines up) */
+function hxLive(host,k,cam){ try{ if(!host||!gl3Ok()||GL3.state==="failed"||matchMedia("(prefers-reduced-motion: reduce)").matches) return; const sv=host.querySelector("svg"), vb=sv&&sv.getAttribute("viewBox"); if(!vb) return;
+  const ex=W.order.map(id=>W.riders[id]).find(r=>r&&r._exk===k); if(!ex) return; host.querySelector(".hxlive")?.remove();
+  const el=document.createElement("div"); el.className="gl3 hxlive"; el.dataset.on=1; el.dataset.k="hx"+k; el.dataset.ortho=vb; el.dataset.still=1; host.appendChild(el);
+  gl3Load(ok=>{ if(!ok||!el.isConnected) return el.remove(); const keep=R, v0={...V3}; R=ex;
+    try{ Object.assign(V3,{beams:true,show:true,haze:true,env:"show",drag:false},cam); el._v=gl3View(el); if(el._v.canPlay) el._v.play(true); requestAnimationFrame(()=>requestAnimationFrame(()=>host.classList.add("islive"))) }
+    catch(e){ console.warn("home 3D:",e); el.remove() } finally{ R=keep; Object.assign(V3,v0) } }) }catch(e){} }
 function hxRender(){ const A=$("#hxA"), Bv=$("#hxB"); if(!A) return; let ex=W.order.map(id=>W.riders[id]).find(r=>r&&r._exk===HXK);
   if(!ex){ HXK=["nh","vs"].find(k=>W.order.some(id=>W.riders[id]&&W.riders[id]._exk===k)); ex=HXK&&W.order.map(id=>W.riders[id]).find(r=>r._exk===HXK) }
   const pick=$(".hxpick"); if(pick) pick.hidden=!ex;
-  if(ex){ A.innerHTML=hx3(HXK,HXCAM[HXK],true); Bv.innerHTML=hx3(HXK,HXCAM[HXK],false) }
+  if(ex){ A.innerHTML=hx3(HXK,HXCAM[HXK],true); Bv.innerHTML=hx3(HXK,HXCAM[HXK],false); Bv.classList.remove("islive"); hxLive(Bv,HXK,HXCAM[HXK]) }
   else { const r=W.riders[W.order[0]]; if(r){ const keep=R; R=r; try{ A.innerHTML=view3dSvg(true,null,"stage"); Bv.innerHTML=view3dSvg(false,null,"stage") }catch(e){} finally{ R=keep } } }
   document.querySelectorAll("[data-hxk]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hxk===HXK));
-  const g1=$("#hxbg"), g2=$("#hxbg2"); if(g1&&!g1.dataset.done){ g1.innerHTML=hx3("vs",{yaw:.25,pitch:.3,zoom:2}); g1.dataset.done=1 } if(g2&&!g2.dataset.done){ g2.innerHTML=hx3("nh",{yaw:.12,pitch:.34,zoom:1.45}); g2.dataset.done=1 }
+  const g1=$("#hxbg"), g2=$("#hxbg2"); if(g1&&!g1.dataset.done){ g1.innerHTML=hx3("vs",{yaw:.25,pitch:.3,zoom:2}); g1.dataset.done=1; hxLive(g1,"vs",{yaw:.25,pitch:.3,zoom:2}) } if(g2&&!g2.dataset.done){ g2.innerHTML=hx3("nh",{yaw:.12,pitch:.34,zoom:1.45}); g2.dataset.done=1; hxLive(g2,"nh",{yaw:.12,pitch:.34,zoom:1.45}) }
   const show=ex||W.riders[W.order[0]], c=$("#hcap"); if(c&&show) c.textContent=`${rname(show)} · the same 3D view as a clean drawing and in show light. Drag to compare.`;
   const b=$("[data-hxex]"); if(b&&show) b.dataset.openrider=show._id }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-hxk]"); if(!b) return; HXK=b.dataset.hxk; hxRender() });
