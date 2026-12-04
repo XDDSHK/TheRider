@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TheRider · free rider builder for bands, tours and festivals</title>
-<meta name="therider-version" content="v69">
+<meta name="therider-version" content="v70">
 <meta name="description" content="Free, open-source rider builder: stage plots, risers, inputs, monitors, lighting, 3D, signal flow, PA, cables and changeovers for bands, tours and festivals. No account, works offline.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TheRider">
@@ -1076,6 +1076,11 @@ button.state{all:unset;cursor:pointer;font-size:14px;color:var(--concrete);text-
 .v3play{background:#ffd21f!important;color:#111!important;border-color:#ffd21f!important}.v3play[aria-pressed=true]{background:#d8283a!important;color:#fff!important;border-color:#d8283a!important}
 .hxlive{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;z-index:1;opacity:0;transition:opacity .6s}.islive>.hxlive{opacity:1}.islive>svg{visibility:hidden}.hxlive canvas{display:block}
 @media (prefers-reduced-motion:reduce){.hxlive{transition:none}}
+.gl3{position:relative}.v3hud{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:8px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font:600 13px Inter,system-ui,sans-serif;pointer-events:none}
+.v3hn{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;min-height:18px}.v3hs{font-size:15px}.v3he{color:#ffd21f}
+.v3tl{position:relative;display:flex;gap:2px;height:22px;pointer-events:auto}.v3tl button{min-width:0;border:0;background:rgba(255,255,255,.14);color:#cfd5e0;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.v3tl button.on{background:rgba(255,210,31,.85);color:#111}.v3tl button span{display:block;overflow:hidden;text-overflow:ellipsis}.v3tlp{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;pointer-events:none}
+.v3hud.still{background:none;padding:8px 12px;top:0;bottom:auto;text-shadow:0 1px 6px #000}.v3hud.still .v3tl{display:none}.v3hud.still .v3hn{justify-content:flex-end;margin:0}
 </style>
 </head>
 <body>
@@ -4554,7 +4559,7 @@ function model3(M,it,base,isL,trussZ){ const s=STAGE[it.t]||LIGHT[it.t]||{w:50,h
     if(t==="screen"&&z0>0){ M.line(T(-w/2+10,0,0),T(-w/2+10,0,z0),"#9aa0a8",3); M.line(T(w/2-10,0,0),T(w/2-10,0,z0),"#9aa0a8",3) }
     if(t==="tv"&&z0>0) pole3(M,T,0,0,0,z0);
     const img=it.img||(t==="ledwall"||t==="screen"&&R.light.items.some(i=>i.t==="projector")?ledContent(it):null);
-    const kf0=M.F.length; box3(M,T,0,0,z0,w,thick,z1-z0,col,{front:col,img:img?{href:img}:null}); if(t==="kabuki"){ const kid="kab"+(it.id||kf0); for(let i=kf0;i<M.F.length;i++) M.F[i].kab=kid }
+    const kf0=M.F.length; box3(M,T,0,0,z0,w,thick,z1-z0,col,{front:col,img:img?{href:img}:null}); if(t==="kabuki"){ const kid="kab"+(it.id||kf0); for(let i=kf0;i<M.F.length;i++){ M.F[i].kab=kid; M.F[i].kabIt=it } }
     if(t==="ledwall"){ const fy=thick/2+.8; for(let x=-w/2+50;x<w/2-1;x+=50) M.line(T(x,fy,z0),T(x,fy,z1),"rgba(0,0,0,.55)",1.2); for(let z=z0+50;z<z1-1;z+=50) M.line(T(-w/2,fy,z),T(w/2,fy,z),"rgba(0,0,0,.55)",1.2);
       const tr=z0>0?trussOver(it):null, trz=tr?(tr.ht||600)-30:0;
       if(z0===0) [[-w/2+20],[w/2-20]].forEach(([x])=>{ M.line(T(x,-thick/2,z1*.8),T(x,-thick/2-80,0),"#7b8089",3) });
@@ -4652,6 +4657,19 @@ function scene3(focus,vk){ const HID=v3Hid(vk||focus||"stage"), ENV=V3.env||"sho
   if(FS&&focus!=="sfx") M.B=[];
   const PX=(!HID.has("security")&&pitExt(R.stage.items,W,D))||(modOn("pa")&&!HID.has("pa")?{d:500,x0:-300,x1:W+300}:null);
   return {M,W,D,DK,ENV,PX,FS} }
+/* show timeline for "Play the show": a few seconds per song of the setlist; effects find their song and moment in their cue text */
+function showPlan(r,fxIts,kabIts,fast){ const sl=(r.setlists||[]).find(x=>x.id===r.slSel)||(r.setlists||[])[0], list=(sl&&sl.songs||[]).filter(x=>x&&x.t).slice(0,14);
+  const norm=x=>String(x||"").toLowerCase().replace(/[‘’'"“”]/g,"").replace(/^(intro|outro|encore)\s*:\s*/,"").trim();
+  const all=[...fxIts,...kabIts].filter(Boolean), n=list.length, busy=list.map(x=>{ const t=norm(x.t); return t.length>2&&all.some(it=>norm(it.cue).includes(t)) }), SEG=6.5, IDLE=fast?1.2:2.5; let acc=0;
+  const songs=n?list.map((x,i)=>{ const d=busy[i]||!busy.some(Boolean)?SEG:IDLE, S={i,t:x.t,a:acc,b:acc+d}; acc+=d; return S }):[{i:0,t:"",a:0,b:14}], L=songs[songs.length-1].b+(n?1.5:0);
+  const part=c=>{ c=String(c||"").toLowerCase(); return /intro|start|opening|walk.?on|begin/.test(c)?.06:/last chorus|final chorus|laatste refrein|end|outro|finale|slot/.test(c)?.78:/first chorus|eerste refrein/.test(c)?.32:/drop/.test(c)?.5:/bridge|brug/.test(c)?.62:/solo/.test(c)?.55:/chorus|refrein/.test(c)?.42:/verse|couplet/.test(c)?.2:.45 };
+  const songOf=c=>{ const cc=norm(c); let best=null; songs.forEach(S=>{ const t=norm(S.t); if(t.length>2&&cc.includes(t)&&(!best||t.length>norm(best.t).length)) best=S }); return best };
+  let spare=0; const when=(it,dflt)=>{ const S=it&&songOf(it.cue); if(S) return {S,t:S.a+(S.b-S.a)*part(it.cue)}; const S2=songs[Math.min(songs.length-1,dflt!=null?dflt:Math.floor((spare++*0.37+.5)%1*songs.length))]; return {S:null,t:S2.a+(S2.b-S2.a)*(dflt!=null?.32:.5),S2} };
+  const ev=[], name=it=>({kabuki:"Kabuki drop",co2:"CO2",flame:"Flames",spark:"Cold sparks",confetti:"Confetti",pyro:"Pyro",lowfog:"Low fog"}[it.t]||it.t)+(it.label&&!/^(CO2|Confetti|Flame|Spark|Low fog|Kabuki)/i.test(it.label)?" ("+it.label+")":"");
+  const fx=fxIts.map((it,j)=>{ if(!it) return 0; const w=when(it); if(it.t!=="lowfog") ev.push({t:w.t,what:name(it)}); return w.t });
+  const fogSong=fxIts.map(it=>{ if(!it||it.t!=="lowfog") return null; const S=songOf(it.cue); if(S) ev.push({t:S.a+.3,what:name(it)}); return S });
+  const kab=kabIts.map(it=>{ const w=when(it||{},0); ev.push({t:w.t,what:"Kabuki drop"}); return w.t });
+  return {L,songs:n?songs:[],fx,kab,fogSong,ev} }
 function gl3View(el){ const T=THREE, k=el.dataset.k, focus=el.dataset.focus||null, S=scene3(focus,k), {M,W,D,DK,ENV,PX}=S;
   const day=ENV==="day", wk=ENV==="work", show=ENV==="show", beamsOn=show&&V3.beams, hazy=V3.haze&&!day&&!/no haze|geen|none/i.test(R.light.haze||"");
   el.innerHTML=""; const ren=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
@@ -4663,7 +4681,7 @@ function gl3View(el){ const T=THREE, k=el.dataset.k, focus=el.dataset.focus||nul
   const disp=[], add=o=>{ scene.add(o); disp.push(o); return o };
   /* models: one geometry for solid faces, one for faded (focus) faces, picture quads on their own */
   const buf={solid:{p:[],c:[]},fade:{p:[],c:[]}};
-  const KB={}, KI={}; M.F.forEach(f=>{ if(!f.p||f.p.length<3) return; const P=f.p.map(V), [c]=col(f.c), b=f.kab?(KB[f.kab] ||= {p:[],c:[]}):f.fade?buf.fade:buf.solid;
+  const KB={}, KI={}; M.F.forEach(f=>{ if(!f.p||f.p.length<3) return; const P=f.p.map(V), [c]=col(f.c), b=f.kab?(KB[f.kab] ||= {p:[],c:[],it:f.kabIt}):f.fade?buf.fade:buf.solid;
     for(let i=1;i<P.length-1;i++) for(const q of [P[0],P[i],P[i+1]]){ b.p.push(q.x,q.y,q.z); b.c.push(c.r,c.g,c.b) }
     if(f.img&&f.img.href&&P.length===4){ const [BL,BR,TR,TL]=P, g=new T.BufferGeometry(), n=new T.Vector3().subVectors(BR,BL).cross(new T.Vector3().subVectors(TL,BL)).normalize().multiplyScalar(.6);
       g.setAttribute("position",new T.Float32BufferAttribute([BL,BR,TR,BL,TR,TL].flatMap(v=>[v.x+n.x,v.y+n.y,v.z+n.z]),3)); g.setAttribute("uv",new T.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));
@@ -4676,7 +4694,7 @@ function gl3View(el){ const T=THREE, k=el.dataset.k, focus=el.dataset.focus||nul
   const KABS=Object.keys(KB).map(id=>{ const ms=[], b=KB[id]; if(b.p.length){ const g=new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(b.p,3)); g.setAttribute("color",new T.Float32BufferAttribute(b.c,3)); g.computeVertexNormals();
       const m=add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true,roughness:.8,transparent:true}))); m.castShadow=true; ms.push(m) }
     (KI[id]||[]).forEach(m=>ms.push(m)); let lo=1e9, hi=-1e9; ms.forEach(m=>{ const a=m.geometry.attributes.position.array; for(let i=1;i<a.length;i+=3){ lo=Math.min(lo,a[i]); hi=Math.max(hi,a[i]) } });
-    return {ms,orig:ms.map(m=>m.geometry.attributes.position.array.slice()),lo,hi} });
+    return {ms,orig:ms.map(m=>m.geometry.attributes.position.array.slice()),lo,hi,it:b.it} });
   /* lines: truss lattice, cables, stands */
   const lb={}; M.Ln.forEach(l=>{ const key=l.c+(l.fade?"|f":""); (lb[key] ||= []).push(V(l.a),V(l.b)) });
   Object.entries(lb).forEach(([key,pts])=>{ const [c,a]=col(key.split("|")[0]), g=new T.BufferGeometry().setFromPoints(pts); add(new T.LineSegments(g,new T.LineBasicMaterial({color:c,transparent:a<1||key.endsWith("|f"),opacity:key.endsWith("|f")?.25:a}))) });
@@ -4722,26 +4740,37 @@ function gl3View(el){ const T=THREE, k=el.dataset.k, focus=el.dataset.focus||nul
       if(!GL3.dotCv){ const cv=document.createElement("canvas"); cv.width=cv.height=32; const x=cv.getContext("2d"), gr=x.createRadialGradient(16,16,0,16,16,16); gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(.55,"rgba(255,255,255,.9)"); gr.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=gr; x.fillRect(0,0,32,32); GL3.dotCv=cv }
       const pm=add(new T.Points(g,new T.PointsMaterial({map:t==="confetti"?null:new T.CanvasTexture(GL3.dotCv),alphaTest:.02,size:t==="confetti"?9:7,vertexColors:true,transparent:true,opacity:.95,blending:t==="confetti"?T.NormalBlending:T.AdditiveBlending,depthWrite:false})));
       const R1=rng3("fxa"+i), sd=Array.from({length:n},()=>[R1(),R1(),R1(),R1()]); FXA.push({t,m:pm,g,o,i,n,sd,orig:g.attributes.position.array.slice()}) } });
-  /* play the show: one 14-second loop. The kabuki falls, sparks, CO2, flames, pyro and confetti fire in turn */
-  const SHOW_L=14, G=981, win=(tt,list)=>list.some(([a,b])=>tt>=a&&tt<b), stagger=(fx,list)=>list.map(([a,b])=>[a+(fx.i%3)*.18,b+(fx.i%3)*.18]);
+  /* play the show: the setlist, a few seconds per song; every effect and the kabuki go off on their own cue ("first chorus of 'Static Bloom'") */
+  const G=981, PLAN=showPlan(R,FXA.map(f=>(M.FX[f.i]||{}).it),KABS.map(k=>k.it),!!el.dataset.still), SHOW_L=PLAN.L;
+  FXA.forEach((f,j)=>{ f.t0=PLAN.fx[j] }); KABS.forEach((k,j)=>{ k.t0=PLAN.kab[j] });
+  const win=(tt,list)=>list.some(([a,b])=>tt>=a&&tt<b), at=(t0,list)=>list.map(([a,b])=>[t0+a,t0+b]);
   const reset=()=>{ KABS.forEach(k=>{ k.ms.forEach((m,j)=>{ m.geometry.attributes.position.array.set(k.orig[j]); m.geometry.attributes.position.needsUpdate=true; m.material.opacity=1; m.visible=true }) });
-    FXA.forEach(f=>{ f.m.visible=true; f.m.scale.set(1,1,1); if(f.orig){ f.g.attributes.position.array.set(f.orig); f.g.attributes.position.needsUpdate=true; f.m.material.opacity=.95 } if(f.t==="lowfog") f.m.material.opacity=.18 }) };
-  const animate=tt=>{ const tf=3;
-    KABS.forEach(k=>{ const fallen=tt-tf, d=fallen>0?.5*G*fallen*fallen:0, floor=Math.max(.5,Math.min(k.lo,0)), span=Math.max(1,k.hi-k.lo);
+    FXA.forEach(f=>{ f.m.visible=true; f.m.scale.set(1,1,1); if(f.orig){ f.g.attributes.position.array.set(f.orig); f.g.attributes.position.needsUpdate=true; f.m.material.opacity=.95 } if(f.t==="lowfog") f.m.material.opacity=.18 }); hud&&(hud.hidden=true) };
+  const animate=tt=>{
+    KABS.forEach(k=>{ const fallen=tt-k.t0, d=fallen>0?.5*G*fallen*fallen:0, floor=Math.max(.5,Math.min(k.lo,0)), span=Math.max(1,k.hi-k.lo);
       k.ms.forEach((m,j)=>{ const a=m.geometry.attributes.position.array, o=k.orig[j]; for(let q=1;q<a.length;q+=3){ const y0=o[q], pile=floor+((y0-k.lo)/span)*22; a[q]=fallen>0?Math.max(pile,y0-d):y0 } m.geometry.attributes.position.needsUpdate=true;
         m.material.opacity=fallen<1.6?1:Math.max(0,1-(fallen-1.6)/1); m.visible=m.material.opacity>.01 }) });
-    FXA.forEach(f=>{ const t=f.t;
-      if(t==="co2"){ const on=win(tt,stagger(f,[[6,6.9],[8,8.9],[12.2,12.8]])); f.m.visible=on; if(on) f.m.scale.set(1,.85+Math.random()*.3,1) }
-      else if(t==="flame"){ const on=win(tt,stagger(f,[[7,7.45],[7.7,8.15],[8.4,8.85],[11.6,12.1]])); f.m.visible=on; if(on){ const s=.8+Math.random()*.4; f.m.scale.set(s,.75+Math.random()*.5,s) } }
-      else if(t==="lowfog"){ const k=Math.min(1,tt/4); f.m.scale.set(.7+k*.8+Math.sin(tt*1.3)*.05,.7+k*.8,1); f.m.material.opacity=.1+.12*k }
+    FXA.forEach(f=>{ const t=f.t, t0=f.t0;
+      if(t==="co2"){ const on=win(tt,at(t0,[[0,.8],[1.1,1.9]])); f.m.visible=on; if(on) f.m.scale.set(1,.85+Math.random()*.3,1) }
+      else if(t==="flame"){ const on=win(tt,at(t0,[[0,.45],[.7,1.15],[1.4,1.85]])); f.m.visible=on; if(on){ const sc=.8+Math.random()*.4; f.m.scale.set(sc,.75+Math.random()*.5,sc) } }
+      else if(t==="lowfog"){ const S=f.song, k=S?Math.max(0,Math.min(1,(tt-S.a)/1.5,(S.b+1.2-tt)/1.5)):Math.min(1,tt/4); f.m.visible=k>.01; f.m.scale.set(.7+k*.8+Math.sin(tt*1.3)*.05,.7+k*.8,1); f.m.material.opacity=.1+.14*k }
       else if(f.orig){ const a=f.g.attributes.position.array, o=f.o;
-        if(t==="spark"){ const on=tt>=4&&tt<9.5||tt>=12&&tt<13.6; f.m.visible=on; if(on) for(let p=0;p<f.n;p++){ const [s1,s2,s3,s4]=f.sd[p], life=.9+s4*.5, age=((tt*1.0+s1*life)%life), ang=s2*Math.PI*2, sp=40+s3*90, vy=420+s4*260;
+        if(t==="spark"){ const on=tt>=t0&&tt<t0+3; f.m.visible=on; if(on) for(let p=0;p<f.n;p++){ const [s1,s2,s3,s4]=f.sd[p], life=.9+s4*.5, age=(((tt-t0)+s1*life)%life), ang=s2*Math.PI*2, sp=40+s3*90, vy=420+s4*260;
             a[p*3]=o.x+Math.cos(ang)*sp*age; a[p*3+1]=o.y+Math.max(0,vy*age-.5*G*age*age); a[p*3+2]=o.z+Math.sin(ang)*sp*age } }
-        else if(t==="pyro"){ const age=tt-9.2; f.m.visible=age>=0&&age<2.4; if(f.m.visible){ for(let p=0;p<f.n;p++){ const [s1,s2,s3,s4]=f.sd[p], ang=s2*Math.PI*2, sp=60+s3*180, vy=650+s4*600;
+        else if(t==="pyro"){ const age=tt-t0; f.m.visible=age>=0&&age<2.4; if(f.m.visible){ for(let p=0;p<f.n;p++){ const [s1,s2,s3,s4]=f.sd[p], ang=s2*Math.PI*2, sp=60+s3*180, vy=650+s4*600;
             a[p*3]=o.x+Math.cos(ang)*sp*age; a[p*3+1]=o.y+Math.max(0,vy*age-.5*G*age*age); a[p*3+2]=o.z+Math.sin(ang)*sp*age } f.m.material.opacity=Math.max(0,.95-age*.35) } }
-        else if(t==="confetti"){ const age=tt-10; f.m.visible=age>=0; if(age>=0) for(let p=0;p<f.n;p++){ const [s1,s2,s3,s4]=f.sd[p], ang=s2*Math.PI*2, vy=700+s4*500, vt=55+s3*40, ta=(vy+vt)/G, up=Math.min(age,ta), hT=vy*up-.5*G*up*up-(age>ta?vt*(age-ta):0), r=(80+s1*260)*Math.min(1,age/ta), sw=Math.sin(age*3+s1*9)*18*Math.min(1,age);
-            a[p*3]=o.x+Math.cos(ang)*r+sw; a[p*3+1]=Math.max(-o.y+o.y+.8,o.y+hT); a[p*3+2]=o.z+Math.sin(ang)*r } }
-        f.g.attributes.position.needsUpdate=true } }) };
+        else if(t==="confetti"){ const age=tt-t0; f.m.visible=age>=0; if(age>=0) for(let p=0;p<f.n;p++){ const [s1,s2,s3,s4]=f.sd[p], ang=s2*Math.PI*2, vy=700+s4*500, vt=55+s3*40, ta=(vy+vt)/G, up=Math.min(age,ta), hT=vy*up-.5*G*up*up-(age>ta?vt*(age-ta):0), r=(80+s1*260)*Math.min(1,age/ta), sw=Math.sin(age*3+s1*9)*18*Math.min(1,age);
+            a[p*3]=o.x+Math.cos(ang)*r+sw; a[p*3+1]=Math.max(.8,o.y+hT); a[p*3+2]=o.z+Math.sin(ang)*r } }
+        f.g.attributes.position.needsUpdate=true } });
+    hudSet(tt) };
+  FXA.forEach((f,j)=>{ if(f.t==="lowfog") f.song=PLAN.fogSong[j] });
+  /* the song bar under the picture: song name, what fires now, click a song to jump to it */
+  let hud=null, hudK=""; const hudSet=tt=>{ if(!hud) return; hud.hidden=false; const S=PLAN.songs.find(x=>tt>=x.a&&tt<x.b)||PLAN.songs[PLAN.songs.length-1], E=Object.entries(PLAN.ev.filter(e=>tt>=e.t&&tt<e.t+2.2).reduce((m,e)=>(m[e.what]=(m[e.what]||0)+1,m),{})).map(([w,c])=>c>1?w+" ×"+c:w), key=(S?S.t:"")+"|"+E.join("|");
+    hud.querySelector(".v3tlp").style.left=(tt/SHOW_L*100).toFixed(2)+"%"; if(key===hudK) return; hudK=key;
+    hud.querySelector(".v3hs").textContent=S?S.t:""; hud.querySelector(".v3he").textContent=E.join(" · "); hud.querySelectorAll("[data-tls]").forEach(b=>b.classList.toggle("on",S&&+b.dataset.tls===S.i)) };
+  const HS=!!el.dataset.still; if(!HS||PLAN.songs.length>1){ hud=document.createElement("div"); hud.className="v3hud"+(HS?" still":""); hud.hidden=true;
+    hud.innerHTML=`<div class="v3hn"><b class="v3hs"></b><span class="v3he"></span></div><div class="v3tl">${PLAN.songs.map(x=>`<button type="button" data-tls="${x.i}" style="flex:${(x.b-x.a).toFixed(2)}" title="${esc(x.t)}"><span>${esc(x.t)}</span></button>`).join("")}<i class="v3tlp"></i></div>`;
+    el.appendChild(hud); hud.addEventListener("click",e=>{ const b=e.target.closest("[data-tls]"); if(!b||HS) return; const S=PLAN.songs.find(x=>x.i===+b.dataset.tls); if(S){ PT0=performance.now()-S.a*1000; if(!PLAY){ PLAY=true } need=1 } }) }
   let PLAY=false, PT0=0;
   /* camera: same angle as the drawing on first open; afterwards it stays where you left it */
   const ORT=el.dataset.ortho?el.dataset.ortho.split(" ").map(Number):null, STILL=!!el.dataset.still;
