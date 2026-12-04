@@ -18,6 +18,12 @@ No account. No paywall. Everything is saved in your own browser.
 
 ## What it does
 
+**Talk to the venue**
+- Tick-off link: the venue opens your rider on any phone, marks every line ✓ we have it, ≈ something else or ✗ not possible, adds notes and sends the answers back. You see at once what still needs a call
+- The email to the venue, written by TheRider in English, Dutch, German, French, Spanish or Italian
+- What changed since the last version you sent
+- Band notes on every page: questions, to-dos and who does what (they never end up in the PDF)
+
 **For bands**
 - Pick what your show uses (risers, lighting, video, effects, wireless, power…). Everything else stays out of the menu and the rider
 - Stage plot with risers (size, height, rolling risers), layers, colours and snap to grid
@@ -118,9 +124,10 @@ It is one HTML file with no build step.
 
 A few features use the Claude runtime and only work when TheRider runs as a Claude artifact:
 
-- translating a rider (and the app itself) into another language
+- translating everything in a rider, including what you typed yourself (outside Claude, Dutch, German and French riders get translated headings)
+- translating the app into languages other than English, Dutch, German and French
 - importing an old rider from text or photos
-- writing the email to the venue
+- an email in languages other than English, Dutch, German, French, Spanish and Italian
 - the shared venue database
 - saving across devices
 - 6-letter share codes (share links work everywhere)

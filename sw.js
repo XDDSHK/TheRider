@@ -1,5 +1,5 @@
 /* TheRider offline cache. Bump VERSION when you publish a new index.html. */
-const VERSION = "therider-v65";
+const VERSION = "therider-v66";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const EXTRA = ["three.min.js"]; /* real 3D: cached for offline use, but a missing file never blocks the install */
 self.addEventListener("install", e => {
