@@ -23,6 +23,9 @@ No account. No paywall. Everything is saved in your own browser.
 - The email to the venue, written by TheRider in English, Dutch, German, French, Spanish or Italian
 - What changed since the last version you sent
 - Band notes on every page: questions, to-dos and who does what (they never end up in the PDF)
+- Play the show in 3D: the setlist runs, and the kabuki drop, cold sparks, CO2, flames, pyro and confetti fire on their own cue
+
+![The venue ticks off the rider on their phone, the band sees what's open](shot-tickoff.png)
 
 **For bands**
 - Pick what your show uses (risers, lighting, video, effects, wireless, power…). Everything else stays out of the menu and the rider
@@ -88,7 +91,7 @@ No account. No paywall. Everything is saved in your own browser.
 
 ![3D view](shot-3d-view.png)
 
-![Effects plot in 3D](shot-effects-3d.png)
+![Play the show: effects fire on their cue in the setlist](shot-effects-3d.png)
 
 ![Example bands](shot-example-bands.png)
 
@@ -100,7 +103,7 @@ No account. No paywall. Everything is saved in your own browser.
 
 ![Rigging](shot-rigging.png)
 
-![PA plan](shot-pa-plan.png)
+![PA plan from above and from the side](shot-pa-plan.png)
 
 ![Festival timetable](shot-festival-timetable.png)
 
